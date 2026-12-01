@@ -29,7 +29,7 @@
 - 设了锁屏密码后，进 OrangeFox 无法直接解密浏览 `/data/media`（老 `keymaster@4.0` 限制）。不影响 Sideload 刷包、OTA 和 Format Data；真要进 Rec 拷文件的话，进之前先临时取消锁屏密码就行。
 - 系统设置里点「清除所有数据」重启进 OrangeFox 后不会自动开抹，需要手动在界面里点一下 **Wipe → Format Data**。
 - 本机不是 A/B 分区，OrangeFox 重启菜单里的槽位切换按钮无视即可，误点不会变砖。
-- 未内置杜比音效（原厂 `/vendor` 里没有对应的用户态库），有需要可以用自带的 ReSukiSU 刷模块。
+- 部分APP相机无法对焦。
 
 ## 源码与致谢
 
