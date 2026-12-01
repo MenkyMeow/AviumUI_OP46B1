@@ -64,6 +64,8 @@
 
 ## 开源与致谢
 
+- **特别致谢上游组织 [OP46B1-Dev](https://github.com/OP46B1-Dev)**（提供 OPPO Reno `OP46B1` 设备树、内核与 Recovery 基础维护，所有开源提交历史均完整保留）。
 - 感谢 AviumUI、LineageOS、OrangeFox Recovery、ReSukiSU、SUSFS、Feelime、InstallerX-Revived 等开源项目与社区开发者。
-- 完整内核源码仓库：https://github.com/MenkyMeow/kernel_oppo_sdm710 （遵循 GPLv2）
+- 完整内核源码仓库：https://github.com/MenkyMeow/kernel_oppo_sdm710 （基于 OP46B1-Dev，遵循 GPLv2）
+- OrangeFox 设备树仓库：https://github.com/MenkyMeow/twrp_device_oppo_OP46B1 （基于 OP46B1-Dev）
 - 本仓库代码与补丁遵循 [LICENSE](LICENSE)。
