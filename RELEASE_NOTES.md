@@ -21,6 +21,7 @@
 1. 设锁屏密码后，进 OrangeFox 无法直接解密浏览 `/data/media`（不影响 Sideload、OTA 和 Format Data，需要浏览存储时进 Rec 前临时取消锁屏密码即可）。
 2. 系统设置内点「清除所有数据」进 OrangeFox 后不会自动抹机，请手动执行 **Wipe → Format Data**。
 3. 本机为非 A/B 单槽位设备，OrangeFox 重启菜单里的槽位切换忽略即可。
+4. 部分APP相机无法对焦。
 
 ## 开源与致谢
 
