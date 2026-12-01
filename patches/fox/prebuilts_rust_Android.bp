@@ -1,0 +1,727 @@
+// Sysroot Libraries
+package {
+    default_applicable_licenses: ["prebuilts_rust_stdlib_license"],
+}
+
+// Licenses for stdlib files
+// The Rust stdlib itself has an Apache-2/MIT license, and the Android build depends
+// on the following crates (from VENDORED_CRATE_REDISTRIBUTION_INFO in https://android.googlesource.com/toolchain/android_rust/+/refs/heads/main/tools/build.py#107):
+// backtrace, cfg-if, compiler_builtins, getopts, hashbrown, libc, rustc-demangle, unicode-width
+// These are also Apache-2/MIT except for compiler_builtins, which is MIT AND Apache-2.0 WITH LLVM-Exception AND NCSO
+//
+// The LLVM exception weakens the Apache license further, we don't need to list it here if we're listing Apache.
+//
+// Further licenses come from https://github.com/rust-lang/rust/blob/master/REUSE.toml for library/
+// Unicode-3.0 for unicode data, and BSD-2-clause for the Fuchsia mutex code.
+license {
+    name: "prebuilts_rust_stdlib_license",
+    visibility: [":__subpackages__"],
+    license_kinds: [
+        "SPDX-license-identifier-Apache-2.0",
+        "SPDX-license-identifier-MIT",
+        "SPDX-license-identifier-NCSA",
+        "SPDX-license-identifier-BSD-2-Clause",
+        "legacy_notice",
+    ],
+    // large-scale-change unable to identify any license_text files
+}
+
+// This is the license for rustc-the-binary (and clippy/rustdoc).
+// Rustc has a lot more dependencies than the stdlib, so the licensing situation is
+// a bit more messy.
+//
+// This was added automatically by a large-scale-change that took the approach of
+// 'apply every license found to every target'. While this makes sure we respect
+// every license restriction, it may not be entirely correct.
+//
+// e.g. GPL in an MIT project might only apply to the contrib/ directory.
+//
+// Please consider splitting the single license below into multiple licenses,
+// taking care not to lose any license_kind information, and overriding the
+// default license using the 'licenses: [...]' property on targets as needed.
+//
+// For unused files, consider creating a 'fileGroup' with "//visibility:private"
+// to attach the license to, and including a comment whether the files may be
+// used in the current project.
+// See: http://go/android-license-faq
+license {
+    name: "prebuilts_rustc_license",
+    visibility: [":__subpackages__"],
+    license_kinds: [
+        "SPDX-license-identifier-Apache-2.0",
+        "SPDX-license-identifier-BSD",
+        "SPDX-license-identifier-GPL",
+        "SPDX-license-identifier-GPL-2.0",
+        "SPDX-license-identifier-GPL-3.0",
+        "SPDX-license-identifier-LGPL",
+        "SPDX-license-identifier-MIT",
+        "SPDX-license-identifier-NCSA",
+        "SPDX-license-identifier-OpenSSL",
+        "legacy_notice",
+        "legacy_permissive",
+        "legacy_unencumbered",
+    ],
+    // large-scale-change unable to identify any license_text files
+}
+
+
+
+// stdlibs source path relative to toolchain root
+stdlibs_src_path = "lib/rustlib/src/rust/"
+
+// The basic crates are only available as static libraries
+// .rust_sysroot is appended to the name to prevent accidental direct usage
+// of these crates by user code.
+// The most likely place for this to occur would be liblibc.
+rust_defaults {
+    name: "rust_sysroot_defaults",
+    no_stdlibs: true,
+    edition: "2024",
+    native_coverage: false,
+    host_supported: true,
+    sysroot: true,
+    native_bridge_supported: true,
+    product_available: true,
+    ramdisk_available: true,
+    recovery_available: true,
+    vendor_available: true,
+    vendor_ramdisk_available: true,
+    apex_available: [
+        "//apex_available:platform",
+        "//apex_available:anyapex",
+    ],
+    target: {
+        glibc: {
+            enabled: false,
+        },
+        darwin_x86_64: {
+            enabled: false,
+        },
+        darwin_arm64: {
+            enabled: true,
+        },
+        musl: {
+            enabled: false,
+        },
+        musl_arm64: {
+            enabled: true,
+        },
+        windows: {
+            enabled: true,
+            features: ["windows_net"],
+        },
+    },
+    min_sdk_version: "29",
+
+    // 30 introduces required unwind instructions, e.g. _Unwind_GetIP
+    sdk_version: "30",
+    sanitize: {
+        // This setting will allow HWASAN to be used.
+        // Fuzzer sanitizer not yet supported b/488380132.
+        fuzzer: false,
+    },
+}
+
+rust_toolchain_library_rlib {
+    name: "libaddr2line.rust_sysroot",
+    defaults: ["rust_sysroot_defaults"],
+    crate_name: "addr2line",
+    toolchain_crate_root: stdlibs_src_path + "/vendor/addr2line/src/lib.rs",
+    toolchain_srcs: [
+        stdlibs_src_path + "/vendor/addr2line/src/**/*.rs",
+    ],
+    features: [
+        "alloc",
+        "core",
+        "rustc-dep-of-std",
+    ],
+    rlibs: [
+        "liballoc.rust_sysroot",
+        "libcore.rust_sysroot",
+        "libgimli.rust_sysroot",
+    ],
+    edition: "2018",
+    visibility: ["//visibility:private"],
+}
+
+rust_toolchain_library_rlib {
+    name: "libadler2.rust_sysroot",
+    defaults: ["rust_sysroot_defaults"],
+    crate_name: "adler2",
+    toolchain_crate_root: stdlibs_src_path + "/vendor/adler2/src/lib.rs",
+    toolchain_srcs: [
+        stdlibs_src_path + "/vendor/adler2/src/**/*.rs",
+    ],
+    features: [
+        "core",
+        "rustc-dep-of-std",
+    ],
+    rlibs: [
+        "libcompiler_builtins.rust_sysroot",
+        "libcore.rust_sysroot",
+    ],
+    edition: "2021",
+    visibility: ["//visibility:private"],
+}
+
+rust_toolchain_library_rlib {
+    name: "libcore.rust_sysroot",
+    defaults: ["rust_sysroot_defaults"],
+    crate_name: "core",
+    toolchain_crate_root: stdlibs_src_path + "/library/core/src/lib.rs",
+    toolchain_srcs: [
+        stdlibs_src_path + "/library/core/src/**/*.rs",
+        stdlibs_src_path + "/library/core/src/**/*.md",
+        stdlibs_src_path + "/library/core/primitive_docs/*.md",
+        stdlibs_src_path + "/library/stdarch/crates/core_arch/src/**/*.rs",
+        stdlibs_src_path + "/library/stdarch/crates/core_arch/src/**/*.md",
+        stdlibs_src_path + "/library/portable-simd/crates/core_simd/src/**/*.rs",
+        stdlibs_src_path + "/library/portable-simd/crates/core_simd/src/**/*.md",
+    ],
+}
+
+rust_toolchain_library_rlib {
+    name: "libgimli.rust_sysroot",
+    defaults: ["rust_sysroot_defaults"],
+    crate_name: "gimli",
+    toolchain_crate_root: stdlibs_src_path + "/vendor/gimli/src/lib.rs",
+    toolchain_srcs: [
+        stdlibs_src_path + "/vendor/gimli/src/**/*.rs",
+    ],
+    features: [
+        "read",
+        "read-core",
+        "rustc-dep-of-std",
+    ],
+    rlibs: [
+        "liballoc.rust_sysroot",
+        "libcore.rust_sysroot",
+    ],
+    edition: "2018",
+    visibility: ["//visibility:private"],
+}
+
+rust_toolchain_library_rlib {
+    name: "libmemchr.rust_sysroot",
+    defaults: ["rust_sysroot_defaults"],
+    crate_name: "memchr",
+    toolchain_crate_root: stdlibs_src_path + "/vendor/memchr/src/lib.rs",
+    toolchain_srcs: [
+        stdlibs_src_path + "/vendor/memchr/src/**/*.rs",
+    ],
+    features: [
+        "core",
+        "rustc-dep-of-std",
+    ],
+    rlibs: [
+        "libcompiler_builtins.rust_sysroot",
+        "libcore.rust_sysroot",
+    ],
+    edition: "2021",
+    visibility: ["//visibility:private"],
+}
+
+rust_toolchain_library_rlib {
+    name: "libminiz_oxide.rust_sysroot",
+    defaults: ["rust_sysroot_defaults"],
+    crate_name: "miniz_oxide",
+    toolchain_crate_root: stdlibs_src_path + "/vendor/miniz_oxide/src/lib.rs",
+    toolchain_srcs: [
+        stdlibs_src_path + "/vendor/miniz_oxide/src/**/*.rs",
+    ],
+    features: [
+        "alloc",
+        "core",
+        "rustc-dep-of-std",
+    ],
+    rlibs: [
+        "liballoc.rust_sysroot",
+        "libcore.rust_sysroot",
+        "libadler2.rust_sysroot",
+    ],
+    edition: "2021",
+    visibility: ["//visibility:private"],
+}
+
+rust_toolchain_library_rlib {
+    name: "libobject.rust_sysroot",
+    defaults: ["rust_sysroot_defaults"],
+    crate_name: "object",
+    toolchain_crate_root: stdlibs_src_path + "/vendor/object/src/lib.rs",
+    toolchain_srcs: [
+        stdlibs_src_path + "/vendor/object/src/**/*.rs",
+    ],
+    features: [
+        "archive",
+        "coff",
+        "elf",
+        "macho",
+        "pe",
+        "read_core",
+        "rustc-dep-of-std",
+        "unaligned",
+    ],
+    rlibs: [
+        "liballoc.rust_sysroot",
+        "libcore.rust_sysroot",
+        "libmemchr.rust_sysroot",
+    ],
+    edition: "2018",
+    visibility: ["//visibility:private"],
+}
+
+rust_toolchain_library_rlib {
+    name: "libwindows_targets.rust_sysroot",
+    defaults: ["rust_sysroot_defaults"],
+    crate_name: "windows_targets",
+    enabled: false,
+    target: {
+        windows: {
+            enabled: true,
+        },
+    },
+    toolchain_crate_root: stdlibs_src_path + "/library/windows_targets/src/lib.rs",
+    toolchain_srcs: [
+        stdlibs_src_path + "/library/windows_targets/src/**/*.rs",
+        stdlibs_src_path + "/library/windows_targets/src/**/*.md",
+    ],
+    visibility: ["//visibility:private"],
+}
+
+rust_toolchain_library_rlib {
+    name: "librustc_demangle.rust_sysroot",
+    defaults: ["rust_sysroot_defaults"],
+    crate_name: "rustc_demangle",
+    toolchain_crate_root: stdlibs_src_path + "/vendor/rustc-demangle/src/lib.rs",
+    toolchain_srcs: [
+        stdlibs_src_path + "/vendor/rustc-demangle/src/**/*.rs",
+        stdlibs_src_path + "/vendor/rustc-demangle/src/**/*.md",
+    ],
+    features: [
+        "core",
+        "compiler_builtins",
+    ],
+    rlibs: [
+        "libcompiler_builtins.rust_sysroot",
+        "libcore.rust_sysroot",
+    ],
+    edition: "2015",
+    visibility: ["//visibility:private"],
+}
+
+rust_toolchain_library_rlib {
+    name: "libcompiler_builtins.rust_sysroot",
+    defaults: ["rust_sysroot_defaults"],
+    crate_name: "compiler_builtins",
+    features: [
+        "compiler-builtins",
+        "core",
+        "default",
+    ],
+    toolchain_crate_root: stdlibs_src_path + "/library/compiler-builtins/compiler-builtins/src/lib.rs",
+    toolchain_srcs: [
+        stdlibs_src_path + "/library/compiler-builtins/compiler-builtins/src/**/*.rs",
+        stdlibs_src_path + "/library/compiler-builtins/compiler-builtins/src/**/*.md",
+    ],
+    rlibs: ["libcore.rust_sysroot"],
+    flags: [
+        "-C",
+        "panic=abort",
+        "-C",
+        "overflow-checks=off",
+    ],
+    arch: {
+        arm: {
+            flags: [
+                // b/442006346
+                "-Z",
+                "stack-protector=basic",
+            ],
+        },
+    },
+
+    edition: "2024",
+}
+
+rust_toolchain_library_rlib {
+    name: "liblibc.rust_sysroot",
+    defaults: ["rust_sysroot_defaults"],
+    crate_name: "libc",
+    features: ["align"],
+    toolchain_crate_root: stdlibs_src_path + "/vendor/libc/src/lib.rs",
+    toolchain_srcs: [
+        stdlibs_src_path + "/vendor/libc/src/**/*.rs",
+        stdlibs_src_path + "/vendor/libc/src/**/*.md",
+    ],
+    rlibs: [
+        "libcompiler_builtins.rust_sysroot",
+        "libcore.rust_sysroot",
+    ],
+    // Generated via build.rs autodetect on compiler version. May need to be
+    // regenerated on compiler version bump.
+    cfgs: [
+        "freebsd11",
+        "libc_priv_mod_use",
+        "libc_union",
+        "libc_const_size_of",
+        "libc_align",
+        "libc_core_cvoid",
+        "libc_packedN",
+        "libc_thread_local",
+        "libc_const_extern_fn",
+    ],
+    edition: "2021",
+    visibility: ["//visibility:private"],
+}
+
+rust_toolchain_library_rlib {
+    name: "liballoc.rust_sysroot",
+    defaults: ["rust_sysroot_defaults"],
+    crate_name: "alloc",
+    toolchain_crate_root: stdlibs_src_path + "/library/alloc/src/lib.rs",
+    toolchain_srcs: [
+        stdlibs_src_path + "/library/alloc/src/**/*.rs",
+        stdlibs_src_path + "/library/alloc/src/**/*.md",
+    ],
+    features: ["compiler-builtins-weak-intrinsics"],
+    rlibs: [
+        "libcompiler_builtins.rust_sysroot",
+        "libcore.rust_sysroot",
+    ],
+}
+
+rust_toolchain_library_rlib {
+    name: "libcfg_if.rust_sysroot",
+    defaults: ["rust_sysroot_defaults"],
+    crate_name: "cfg_if",
+    features: [
+        "compiler_builtins",
+        "core",
+    ],
+    toolchain_crate_root: stdlibs_src_path + "/vendor/cfg-if/src/lib.rs",
+    toolchain_srcs: [
+        stdlibs_src_path + "/vendor/cfg-if/src/**/*.rs",
+        stdlibs_src_path + "/vendor/cfg-if/src/**/*.md",
+    ],
+    rlibs: [
+        "libcompiler_builtins.rust_sysroot",
+        "libcore.rust_sysroot",
+    ],
+    edition: "2018",
+    visibility: ["//visibility:private"],
+}
+
+rust_toolchain_library_rlib {
+    name: "libstd_detect.rust_sysroot",
+    defaults: ["rust_sysroot_defaults"],
+    crate_name: "std_detect",
+    features: [
+        "std_detect_file_io",
+        "std_detect_dlsym_getauxval",
+    ],
+    toolchain_crate_root: stdlibs_src_path + "/library/std_detect/src/lib.rs",
+    toolchain_srcs: [
+        stdlibs_src_path + "/library/std_detect/src/**/*.rs",
+        stdlibs_src_path + "/library/std_detect/src/**/*.md",
+    ],
+    rlibs: [
+        "libcompiler_builtins.rust_sysroot",
+        "libcore.rust_sysroot",
+        "liballoc.rust_sysroot",
+        "libcfg_if.rust_sysroot",
+        "liblibc.rust_sysroot",
+    ],
+    visibility: ["//visibility:private"],
+}
+
+rust_toolchain_library_rlib {
+    name: "libpanic_abort.rust_sysroot",
+    defaults: ["rust_sysroot_defaults"],
+    crate_name: "panic_abort",
+    toolchain_crate_root: stdlibs_src_path + "/library/panic_abort/src/lib.rs",
+    toolchain_srcs: [
+        stdlibs_src_path + "/library/panic_abort/src/**/*.rs",
+        stdlibs_src_path + "/library/panic_abort/src/**/*.md",
+    ],
+    rlibs: [
+        "liballoc.rust_sysroot",
+        "libcompiler_builtins.rust_sysroot",
+        "libcore.rust_sysroot",
+        "libcfg_if.rust_sysroot",
+        "liblibc.rust_sysroot",
+    ],
+    flags: ["-C panic=abort"],
+}
+
+rust_toolchain_library_rlib {
+    name: "libpanic_unwind.rust_sysroot",
+    defaults: ["rust_sysroot_defaults"],
+    crate_name: "panic_unwind",
+    toolchain_crate_root: stdlibs_src_path + "/library/panic_unwind/src/lib.rs",
+    toolchain_srcs: [
+        stdlibs_src_path + "/library/panic_unwind/src/**/*.rs",
+        stdlibs_src_path + "/library/panic_unwind/src/**/*.md",
+    ],
+    rlibs: [
+        "liballoc.rust_sysroot",
+        "libcore.rust_sysroot",
+        "liblibc.rust_sysroot",
+        "libunwind.rust_sysroot",
+        "libcompiler_builtins.rust_sysroot",
+        "libcfg_if.rust_sysroot",
+    ],
+    visibility: ["//visibility:private"],
+}
+
+rust_toolchain_library_rlib {
+    name: "libunwind.rust_sysroot",
+    defaults: ["rust_sysroot_defaults"],
+    crate_name: "unwind",
+    toolchain_crate_root: stdlibs_src_path + "/library/unwind/src/lib.rs",
+    toolchain_srcs: [
+        stdlibs_src_path + "/library/unwind/src/**/*.rs",
+        stdlibs_src_path + "/library/unwind/src/**/*.md",
+    ],
+    rlibs: [
+        "libcompiler_builtins.rust_sysroot",
+        "libcore.rust_sysroot",
+        "liblibc.rust_sysroot",
+        "libcfg_if.rust_sysroot",
+    ],
+    visibility: ["//visibility:private"],
+}
+
+rust_toolchain_library_rlib {
+    name: "libhashbrown.rust_sysroot",
+    defaults: ["rust_sysroot_defaults"],
+    edition: "2021",
+    crate_name: "hashbrown",
+    toolchain_crate_root: stdlibs_src_path + "/vendor/hashbrown/src/lib.rs",
+    toolchain_srcs: [
+        stdlibs_src_path + "/vendor/hashbrown/src/**/*.rs",
+        stdlibs_src_path + "/vendor/hashbrown/src/**/*.md",
+    ],
+    features: [
+        "alloc",
+        "compiler_builtins",
+        "core",
+        "nightly",
+        "raw-entry",
+        "rustc-dep-of-std",
+        "rustc-internal-api",
+    ],
+    cfgs: ["has_extern_crate_alloc"],
+    rlibs: [
+        "libcore.rust_sysroot",
+        "libcompiler_builtins.rust_sysroot",
+        "liballoc.rust_sysroot",
+        "libunwind.rust_sysroot",
+    ],
+    visibility: ["//visibility:private"],
+}
+
+rust_prebuilt_rlib_host {
+    name: "libstd",
+    crate_name: "std",
+    sysroot: true,
+    force_use_prebuilt: true,
+    suffix: "903eb541e50fae74",
+    srcs: ["linux-x86/1.91.1/lib/rustlib/x86_64-unknown-linux-gnu/lib/libstd-903eb541e50fae74.rlib"],
+    link_dirs: ["linux-x86/1.91.1/lib/rustlib/x86_64-unknown-linux-gnu/lib"],
+    target: {
+        linux_glibc_x86_64: {
+            enabled: true,
+        },
+    },
+}
+
+// Top level sysroot libraries are available both as static and dynamic
+rust_toolchain_library {
+    name: "libstd",
+    defaults: ["rust_sysroot_defaults"],
+    crate_name: "std",
+    target: {
+        linux_bionic: {
+            rlibs: ["libpanic_abort.rust_sysroot"],
+        },
+        linux_musl: {
+            rlibs: [
+                "libpanic_abort.rust_sysroot",
+                "libpanic_unwind.rust_sysroot",
+            ],
+        },
+        windows: {
+            rlibs: [
+                "libpanic_abort.rust_sysroot",
+                "libwindows_targets.rust_sysroot",
+            ],
+            features: [
+                "backtrace",
+                "windows_net",
+            ],
+        },
+        darwin_arm64: {
+            rlibs: ["libpanic_unwind.rust_sysroot"],
+            features: ["backtrace"],
+        },
+        android: {
+            rlibs: ["libpanic_abort.rust_sysroot"],
+        },
+    },
+    toolchain_crate_root: stdlibs_src_path + "/library/std/src/lib.rs",
+    toolchain_srcs: [
+        stdlibs_src_path + "/library/std/src/**/*.rs",
+        stdlibs_src_path + "/library/std/src/**/*.md",
+        stdlibs_src_path + "/library/std/primitive_docs/*.md",
+        stdlibs_src_path + "/library/core/src/**/*.rs",
+        stdlibs_src_path + "/library/core/src/**/*.md",
+        stdlibs_src_path + "/library/backtrace/src/**/*.rs",
+        stdlibs_src_path + "/library/backtrace/src/**/*.md",
+        stdlibs_src_path + "/library/portable-simd/crates/std_float/src/**/*.rs",
+        stdlibs_src_path + "/library/portable-simd/crates/std_float/src/**/*.md",
+        stdlibs_src_path + "/library/stdarch/crates/core_arch/src/**/*.md",
+        stdlibs_src_path + "/library/stdarch/crates/core_simd/src/**/*.md",
+        stdlibs_src_path + "/library/portable-simd/crates/core_simd/src/**/*.md",
+    ],
+    cfgs: ["backtrace_in_libstd"],
+    features: [
+        "default",
+        "std_detect_dlsym_getauxval",
+        "std_detect_file_io",
+        "profiler",
+        "compiler-builtins-weak-intrinsics",
+    ] + select(product_variable("eng"), {
+        true: ["backtrace"],
+        default: [],
+    }),
+    rlibs: [
+        "libaddr2line.rust_sysroot",
+        "libcompiler_builtins.rust_sysroot",
+        "libcore.rust_sysroot",
+        "librustc_demangle.rust_sysroot",
+        "liblibc.rust_sysroot",
+        "libminiz_oxide.rust_sysroot",
+        "libobject.rust_sysroot",
+        "libcfg_if.rust_sysroot",
+        "liballoc.rust_sysroot",
+        "libhashbrown.rust_sysroot",
+        "libunwind.rust_sysroot",
+        "libprofiler_builtins.rust_sysroot",
+        "libstd_detect.rust_sysroot",
+    ],
+}
+
+rust_toolchain_library_rlib {
+    name: "libprofiler_builtins.rust_sysroot",
+    defaults: ["rust_sysroot_defaults"],
+    crate_name: "profiler_builtins",
+    toolchain_crate_root: stdlibs_src_path + "/library/profiler_builtins/src/lib.rs",
+    toolchain_srcs: [
+        stdlibs_src_path + "/library/profiler_builtins/src/**/*.rs",
+        stdlibs_src_path + "/library/profiler_builtins/src/**/*.md",
+    ],
+    rlibs: [
+        "libcompiler_builtins.rust_sysroot",
+        "libcore.rust_sysroot",
+    ],
+}
+
+rust_toolchain_library {
+    name: "libgetopts",
+    host_supported: true,
+    vendor_available: true,
+    product_available: true,
+    crate_name: "getopts",
+    toolchain_crate_root: stdlibs_src_path + "/vendor/getopts/src/lib.rs",
+    toolchain_srcs: [
+        stdlibs_src_path + "/vendor/getopts/src/**/*.rs",
+        stdlibs_src_path + "/vendor/getopts/src/**/*.md",
+    ],
+    edition: "2021",
+    apex_available: [
+        "//apex_available:platform",
+        "com.android.virt",
+    ],
+}
+
+rust_toolchain_library {
+    name: "libtest",
+    crate_name: "test",
+    host_supported: true,
+    vendor_available: true,
+    product_available: true,
+    toolchain_crate_root: stdlibs_src_path + "/library/test/src/lib.rs",
+    toolchain_srcs: [
+        stdlibs_src_path + "/library/test/src/**/*.rs",
+        stdlibs_src_path + "/library/test/src/**/*.md",
+    ],
+    rlibs: [
+        "liblibc.rust_toolchain",
+        "libcfg_if.rust_toolchain",
+        "libgetopts",
+    ],
+}
+
+rust_toolchain_library_rlib {
+    name: "libcfg_if.rust_toolchain",
+    crate_name: "cfg_if",
+    host_supported: true,
+    vendor_available: true,
+    product_available: true,
+    toolchain_crate_root: stdlibs_src_path + "/vendor/cfg-if/src/lib.rs",
+    toolchain_srcs: [
+        stdlibs_src_path + "/vendor/cfg-if/src/**/*.rs",
+        stdlibs_src_path + "/vendor/cfg-if/src/**/*.md",
+    ],
+    edition: "2018",
+    visibility: ["//visibility:private"],
+}
+
+rust_toolchain_library_rlib {
+    name: "liblibc.rust_toolchain",
+    crate_name: "libc",
+    host_supported: true,
+    vendor_available: true,
+    product_available: true,
+    toolchain_crate_root: stdlibs_src_path + "/vendor/libc/src/lib.rs",
+    toolchain_srcs: [
+        stdlibs_src_path + "/vendor/libc/src/**/*.rs",
+        stdlibs_src_path + "/vendor/libc/src/**/*.md",
+    ],
+    cfgs: [
+        "freebsd11",
+        "libc_priv_mod_use",
+        "libc_union",
+        "libc_const_size_of",
+        "libc_align",
+        "libc_core_cvoid",
+        "libc_packedN",
+        "libc_thread_local",
+    ],
+    features: [
+        "std",
+        "align",
+    ],
+    edition: "2021",
+    visibility: ["//visibility:private"],
+}
+
+
+
+
+
+// Rustc and Clang have mismatched LLVM versions, cross language LTO may break when LLVM bitcode
+// format changes. Disallow LTO until we can synchronise the versions. http://b/240643019
+cc_defaults {
+    name: "rust_static_cc_lib_defaults",
+    visibility: ["//visibility:public"],
+    lto: {
+        never: true,
+    },
+}
+
+dirgroup {
+    name: "trusty_dirgroup_prebuilts_rust",
+    dirs: ["."],
+    visibility: ["//trusty/vendor/google/aosp/scripts"],
+}

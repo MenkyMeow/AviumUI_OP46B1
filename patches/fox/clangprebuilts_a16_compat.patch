@@ -1,0 +1,13 @@
+diff --git a/soong/clangprebuilts.go b/soong/clangprebuilts.go
+index 4a7e3c7ad..78816f6d4 100644
+--- a/soong/clangprebuilts.go
++++ b/soong/clangprebuilts.go
+@@ -73,7 +73,7 @@ func init() {
+ func getClangPrebuiltDir(ctx android.LoadHookContext) string {
+ 	return path.Join(
+ 		"./",
+-		ctx.Config().GetenvWithDefault("LLVM_PREBUILTS_VERSION", config.ClangVersion(ctx)),
++		ctx.Config().GetenvWithDefault("LLVM_PREBUILTS_VERSION", config.ClangDefaultVersion),
+ 	)
+ }
+ 

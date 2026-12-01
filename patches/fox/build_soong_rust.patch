@@ -1,0 +1,57 @@
+diff --git a/rust/config/global.go b/rust/config/global.go
+index 907316f..23f6d70 100644
+--- a/rust/config/global.go
++++ b/rust/config/global.go
+@@ -56,6 +56,7 @@ var (
+ 		"--color=always",
+ 		"-Z dylib-lto",
+ 		"-Z link-native-libraries=no",
++		"-Z force-unstable-if-unmarked",
+ 
+ 		// cfg flag to indicate that we are building in AOSP with Soong
+ 		"--cfg soong",
+diff --git a/rust/config/lints.go b/rust/config/lints.go
+index 715e8aa..f5ac9c0 100644
+--- a/rust/config/lints.go
++++ b/rust/config/lints.go
+@@ -48,6 +48,8 @@ var (
+ 		"-D missing-docs",
+ 		"-D warnings",
+ 		"-D unsafe_op_in_unsafe_fn",
++		"-A mismatched_lifetime_syntaxes",
++		"--cap-lints=warn",
+ 	}
+ 	// Default Clippy lints. These are applied on top of defaultRustcLints.
+ 	// It should be assumed that any warning lint will be promoted to a
+@@ -68,6 +70,7 @@ var (
+ 	defaultRustcVendorLints = []string{
+ 		"-A deprecated",
+ 		"-D warnings",
++		"--cap-lints=warn",
+ 	}
+ 	// Clippy lints for vendor source. These are applied on top of
+ 	// defaultRustcVendorLints.  It should be assumed that any warning lint
+diff --git a/rust/prebuilt.go b/rust/prebuilt.go
+index 7c92dda..6ab97f4 100644
+--- a/rust/prebuilt.go
++++ b/rust/prebuilt.go
+@@ -22,6 +22,7 @@ func init() {
+ 	android.RegisterModuleType("rust_prebuilt_library", PrebuiltLibraryFactory)
+ 	android.RegisterModuleType("rust_prebuilt_dylib", PrebuiltDylibFactory)
+ 	android.RegisterModuleType("rust_prebuilt_rlib", PrebuiltRlibFactory)
++	android.RegisterModuleType("rust_prebuilt_rlib_host", PrebuiltRlibHostFactory)
+ 	android.RegisterModuleType("rust_prebuilt_proc_macro", PrebuiltProcMacroFactory)
+ }
+ 
+@@ -104,6 +105,11 @@ func PrebuiltRlibFactory() android.Module {
+ 	return module.Init()
+ }
+ 
++func PrebuiltRlibHostFactory() android.Module {
++	module, _ := NewPrebuiltRlib(android.HostSupportedNoCross)
++	return module.Init()
++}
++
+ func addSrcSupplier(module android.PrebuiltInterface, prebuilt rustPrebuilt) {
+ 	srcsSupplier := func(_ android.BaseModuleContext, _ android.Module) []string {
+ 		return prebuilt.prebuiltSrcs()

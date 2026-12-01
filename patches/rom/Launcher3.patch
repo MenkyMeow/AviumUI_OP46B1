@@ -1,0 +1,18 @@
+# AviumUI patch for packages/apps/Launcher3
+# base commit: 7a34fe59159718ee6822cc69dbc366181f9c1d8a
+# subject: Launcher3: fill default Dock slot 4 with mark.via.gp
+# files: res/xml/default_workspace_5x5.xml 
+#
+diff --git a/res/xml/default_workspace_5x5.xml b/res/xml/default_workspace_5x5.xml
+index 393198f008..6cf878c593 100644
+--- a/res/xml/default_workspace_5x5.xml
++++ b/res/xml/default_workspace_5x5.xml
+@@ -46,7 +46,7 @@
+         launcher:screen="3"
+         launcher:x="3"
+         launcher:y="0"
+-        launcher:packageName="mark.via"
++        launcher:packageName="mark.via.gp"
+         launcher:className="mark.via.Shell" />
+ 
+     <favorite

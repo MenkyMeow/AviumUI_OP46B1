@@ -1,0 +1,70 @@
+# AviumUI patch for packages/apps/FeatureSettings
+# base commit: 6012b732d94ebca4c9858825112ac09293429792
+# subject: FeatureSettings: Chinese strings + category fragment wording for the ported features
+# files: app/src/main/java/org/exthm/featuresettings/CategorySettingsFragment.kt app/src/main/res/values-zh-rCN/strings.xml app/src/main/res/values-zh-rHK/strings.xml app/src/main/res/values-zh-rTW/strings.xml app/src/main/res/values/strings.xml 
+#
+diff --git a/app/src/main/java/org/exthm/featuresettings/CategorySettingsFragment.kt b/app/src/main/java/org/exthm/featuresettings/CategorySettingsFragment.kt
+index 711ab37..99105e8 100644
+--- a/app/src/main/java/org/exthm/featuresettings/CategorySettingsFragment.kt
++++ b/app/src/main/java/org/exthm/featuresettings/CategorySettingsFragment.kt
+@@ -283,7 +283,7 @@ class CategorySettingsFragment : SettingsBasePreferenceFragment() {
+             KEY_MISTOUCH_PREVENTION,
+             MISTOUCH_PREVENTION_KEY,
+             SettingTable.SECURE,
+-            1
++            0
+         )
+ 
+         /*
+diff --git a/app/src/main/res/values-zh-rCN/strings.xml b/app/src/main/res/values-zh-rCN/strings.xml
+index fea1366..31a5bdc 100644
+--- a/app/src/main/res/values-zh-rCN/strings.xml
++++ b/app/src/main/res/values-zh-rCN/strings.xml
+@@ -59,7 +59,7 @@
+     <string name="reboot_dialog_reboot_now">立即重启</string>
+     <string name="depth_wallpaper_title">景深壁纸</string>
+     <string name="depth_wallpaper_summary">为锁屏启用景深效果，点击进入景深设置</string>
+-    <string name="depth_wallpaper_switch_summary">为锁屏启用景深效果</string>
++    <string name="depth_wallpaper_switch_summary">为锁屏启用景深效果。开关时会重启系统界面，屏幕短暂黑屏后返回锁屏，属正常现象</string>
+     <string name="depth_wallpaper_settings_title">景深壁纸设置</string>
+     <string name="vbmeta_update_summary">在 Bootloader 没有提供 vbmeta digest 时生成一个</string>
+     <string name="system_group_network">网络</string>
+diff --git a/app/src/main/res/values-zh-rHK/strings.xml b/app/src/main/res/values-zh-rHK/strings.xml
+index 95e33a8..6bc79f1 100644
+--- a/app/src/main/res/values-zh-rHK/strings.xml
++++ b/app/src/main/res/values-zh-rHK/strings.xml
+@@ -59,7 +59,7 @@
+     <string name="reboot_dialog_reboot_now">立即重新啟動</string>
+     <string name="depth_wallpaper_title">景深桌布</string>
+     <string name="depth_wallpaper_summary">為鎖屏啟用景深效果，點按以進入景深設定</string>
+-    <string name="depth_wallpaper_switch_summary">為鎖屏啟用景深效果</string>
++    <string name="depth_wallpaper_switch_summary">為鎖屏啟用景深效果。切換時會重新啟動系統介面，螢幕會短暫黑屏後返回鎖屏，屬正常現象</string>
+     <string name="depth_wallpaper_settings_title">景深桌布設定</string>
+     <string name="vbmeta_update_summary">在 Bootloader 沒有提供 vbmeta digest 時產生一個</string>
+     <string name="system_group_misc">雜項</string>
+diff --git a/app/src/main/res/values-zh-rTW/strings.xml b/app/src/main/res/values-zh-rTW/strings.xml
+index 99005e2..124acb0 100644
+--- a/app/src/main/res/values-zh-rTW/strings.xml
++++ b/app/src/main/res/values-zh-rTW/strings.xml
+@@ -62,7 +62,7 @@
+     <string name="custom_lockscreen_settings_title">自訂鎖定畫面設定</string>
+     <string name="depth_wallpaper_title">景深桌布</string>
+     <string name="depth_wallpaper_summary">為鎖定畫面啟用景深效果，輕觸即可進入景深設定</string>
+-    <string name="depth_wallpaper_switch_summary">為鎖定畫面啟用景深效果</string>
++    <string name="depth_wallpaper_switch_summary">為鎖定畫面啟用景深效果。切換時會重新啟動系統介面，螢幕會短暫黑屏後返回鎖定畫面，屬正常現象</string>
+     <string name="depth_wallpaper_settings_title">景深桌布設定</string>
+     <string name="system_group_spoof">偽裝</string>
+     <string name="fake_bl_unlock_title">偽裝 Bootloader 解鎖狀態</string>
+diff --git a/app/src/main/res/values/strings.xml b/app/src/main/res/values/strings.xml
+index 1a9dd05..6a40bc1 100644
+--- a/app/src/main/res/values/strings.xml
++++ b/app/src/main/res/values/strings.xml
+@@ -66,7 +66,7 @@
+ 
+     <string name="depth_wallpaper_title">Depth Wallpaper</string>
+     <string name="depth_wallpaper_summary">Enable depth effect for Lockscreen, click to open depthwallpaper settings</string>
+-    <string name="depth_wallpaper_switch_summary">Enable depth effect for lockscreen</string>
++    <string name="depth_wallpaper_switch_summary">Enable depth effect for lockscreen. Toggling this restarts the interface, so the screen goes black for a second before the lockscreen returns.</string>
+     <string name="depth_wallpaper_settings_title">Depth wallpaper settings</string>
+ 
+     <!-- System -> Spoofing-->

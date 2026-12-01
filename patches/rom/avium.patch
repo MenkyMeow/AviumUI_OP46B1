@@ -1,0 +1,18 @@
+# AviumUI patch for vendor/avium
+# base commit: f3753f4093e73cec9f7e9e48fe1d7b12e41e03c9
+# subject: avium: refresh captive-portal overlay for the A17 baseline
+# files: overlay/network/captive/res/values/config.xml 
+#
+diff --git a/overlay/network/captive/res/values/config.xml b/overlay/network/captive/res/values/config.xml
+index 1913baf..94c2a0d 100644
+--- a/overlay/network/captive/res/values/config.xml
++++ b/overlay/network/captive/res/values/config.xml
+@@ -18,4 +18,8 @@
+ <resources>
+     <string name="config_captive_portal_http_url" translatable="false">http://connect.rom.miui.com/generate_204</string>
+     <string name="config_captive_portal_https_url" translatable="false">https://connect.rom.miui.com/generate_204</string>
++    <string-array name="config_captive_portal_fallback_urls" translatable="false">
++        <item>http://connect.rom.miui.com/generate_204</item>
++        <item>http://captive.apple.com/hotspot-detect.html</item>
++    </string-array>
+ </resources>

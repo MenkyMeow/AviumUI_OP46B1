@@ -1,0 +1,13 @@
+baseline_tag=v1.0-erofs-baseline
+baseline_commit=7f21b6815495c0c5557d7d464e259d96a565a660
+graduation_commit=891fa49a1b1bfe2cc7c58155b1c9655a1adc748a
+image_size=42782752
+image_gz_size=15147898
+ddece414596466770382c432c6b1b00e7a8ac937d19e47a77b282e3ef86d6b43  kernel_stage/Image
+b03f1940593e1838243fc8858bdf83cefa4a332755b9427258466b9c92a2f4de  kernel_stage/Image.gz
+bbc6846a74cdee6e7225d8b7cd874cf297e493a40cc1489976fa1cf30a2eefb2  kernel_stage/config_graduation
+enabled=close_range,F_SEAL_FUTURE_WRITE,WireGuard
+omitted=MGLRU,BBRv3
+mglru_reason=Linux 6.1 MGLRU requires folio, modern page-table walkers, memcg LRU integration, and page-flag infrastructure absent from Linux 4.9
+bbrv3_reason=No clean zero-regression backport proven for the validated 4.9 tree; stable existing BBR retained
+protected_paths=unchanged:fs/f2fs,drivers/kgsl,techpack/camera,drivers/android/binder.c

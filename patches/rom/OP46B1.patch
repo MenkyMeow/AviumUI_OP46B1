@@ -1,0 +1,85 @@
+# AviumUI patch for device/oppo/OP46B1
+# base commit: e76661ae3478801982603530eee834d2070a5583
+# subject: OP46B1: restore cameraserver /dev/ion access, ship Via in the default Dock, hand factory reset to OrangeFox
+# files: device.mk init/fstab.qcom overlays/FrameworkResOverlayOP46B1/res/values/config.xml sepolicy/private/qti_ion.te 
+#
+diff --git a/device.mk b/device.mk
+index 4995c51..ab3d47a 100644
+--- a/device.mk
++++ b/device.mk
+@@ -167,16 +167,14 @@ PRODUCT_PACKAGES += \
+     Feelime \
+     InstallerX \
+     Aperture \
+-    FossifyPhone \
+-    FossifyMessages \
+-    FossifyContacts \
+-    FossifyCalendar \
+-    FossifyPhoneIconOverlayOP46B1 \
+-    FossifyMessagesIconOverlayOP46B1 \
+-    FossifyContactsIconOverlayOP46B1 \
+-    FossifyCalendarIconOverlayOP46B1 \
++    messaging \
+     WifiOverlayOP46B1
+ 
++# OrangeFox does not parse --wipe_data; factory resets are handed to it as an
++# OpenRecovery script written by RecoverySystem.
++PRODUCT_SYSTEM_PROPERTIES += \
++    ro.avium.recovery.openrecoveryscript=true
++
+ # Freeform window management (AviumFreeWindow)
+ PRODUCT_COPY_FILES += \
+     frameworks/native/data/etc/android.software.freeform_window_management.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.software.freeform_window_management.xml
+@@ -372,5 +370,4 @@ endif
+ 
+ # Default permissions and privapp allowlists (Fossify & InstallerX)
+ PRODUCT_COPY_FILES += \
+-    device/oppo/OP46B1/permissions/default-permissions-fossify.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/default-permissions/default-permissions-fossify.xml \
+     device/oppo/OP46B1/permissions/privapp-permissions-installerx.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/privapp-permissions-installerx.xml
+diff --git a/init/fstab.qcom b/init/fstab.qcom
+index 535d019..c767bbf 100644
+--- a/init/fstab.qcom
++++ b/init/fstab.qcom
+@@ -9,7 +9,7 @@
+ /dev/block/by-name/system                                             /system                  erofs    ro                                                                                             wait,avb,first_stage_mount
+ /dev/block/by-name/vendor                                             /vendor                  ext4    ro,barrier=1                                                                                     wait,avb,first_stage_mount
+ /dev/block/by-name/odm                                                /odm                     ext4    ro,barrier=1                                                                                     wait,avb,first_stage_mount
+-/dev/block/bootdevice/by-name/userdata                                /data                    f2fs    noatime,nosuid,nodev,lazytime,fsync_mode=nobarrier                                               latemount,wait,check,formattable,quota,reservedsize=128M
++/dev/block/bootdevice/by-name/userdata                                /data                    f2fs    noatime,nosuid,nodev,lazytime,fsync_mode=nobarrier                                               latemount,wait,check,formattable,fileencryption=ice,quota,reservedsize=128M
+ /dev/block/bootdevice/by-name/cache                                   /cache                   ext4    nosuid,noatime,nodev,barrier=1                                                                   wait
+ /dev/block/bootdevice/by-name/modem                                   /vendor/firmware_mnt     vfat    ro,shortname=lower,uid=1000,gid=1000,dmask=222,fmask=333,context=u:object_r:firmware_file:s0     wait
+ /dev/block/bootdevice/by-name/dsp                                     /vendor/dsp              ext4    ro,nosuid,nodev,barrier=1                                                                        wait
+diff --git a/overlays/FrameworkResOverlayOP46B1/res/values/config.xml b/overlays/FrameworkResOverlayOP46B1/res/values/config.xml
+index 7f533ca..74d3a2c 100644
+--- a/overlays/FrameworkResOverlayOP46B1/res/values/config.xml
++++ b/overlays/FrameworkResOverlayOP46B1/res/values/config.xml
+@@ -4,7 +4,7 @@
+      SPDX-License-Identifier: Apache-2.0
+ -->
+ <resources>
+-    <string name="config_systemContacts" translatable="false">org.fossify.contacts</string>
++    <string name="config_systemContacts" translatable="false">com.android.contacts</string>
+     <!-- This string array should be overridden by the device to present a list of network
+          attributes.  This is used by the connectivity manager to decide which networks can coexist
+          based on the hardware -->
+@@ -217,6 +217,6 @@
+     </string-array>
+ 
+     <bool name="config_defaultBatteryPercentageSetting">true</bool>
+-    <string name="config_defaultDialer" translatable="false">org.fossify.phone</string>
+-    <string name="config_defaultSms" translatable="false">org.fossify.messages</string>
++    <string name="config_defaultDialer" translatable="false">com.android.dialer</string>
++    <string name="config_defaultSms" translatable="false">com.android.messaging</string>
+ </resources>
+diff --git a/sepolicy/private/qti_ion.te b/sepolicy/private/qti_ion.te
+index 4ab44f4..e49e7d2 100644
+--- a/sepolicy/private/qti_ion.te
++++ b/sepolicy/private/qti_ion.te
+@@ -1,3 +1,7 @@
+ allow surfaceflinger ion_device:chr_file r_file_perms;
+ allow system_server ion_device:chr_file r_file_perms;
+ allow { appdomain -isolated_app_all } ion_device:chr_file r_file_perms;
++# A17 plat sepolicy dropped cameraserver's ion_device access (present in 16.2), which
++# makes the vendor qdgralloc passthrough's open("/dev/ion") fail and every
++# ION_IOC_IMPORT return EBADF -> black camera preview.
++allow cameraserver ion_device:chr_file rw_file_perms;

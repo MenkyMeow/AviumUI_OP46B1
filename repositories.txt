@@ -1,0 +1,57 @@
+# Repositories carrying AviumUI modifications for OP46B1
+# repo|head_commit|working_tree_patch|port_commit_series
+device/oppo/OP46B1|e76661ae3478801982603530eee834d2070a5583|patches/rom/OP46B1.patch|patches/commits/device_oppo_OP46B1.series.patch
+vendor/avium|f3753f4093e73cec9f7e9e48fe1d7b12e41e03c9|patches/rom/avium.patch|patches/commits/vendor_avium.series.patch
+frameworks/base|eb38716edc6a7927e6aba5f5b488bb20c0b3b20d|patches/rom/base.patch|patches/commits/frameworks_base.series.patch
+packages/apps/Launcher3|7a34fe59159718ee6822cc69dbc366181f9c1d8a|patches/rom/Launcher3.patch|patches/commits/packages_apps_Launcher3.series.patch
+packages/apps/FeatureSettings|6012b732d94ebca4c9858825112ac09293429792|patches/rom/FeatureSettings.patch|patches/commits/packages_apps_FeatureSettings.series.patch
+system/vold|4495338511cbcd875a0302c4bf988cd3cc7fbffa|patches/rom/vold.patch|patches/commits/system_vold.series.patch
+#
+# Repositories whose contribution is committed only (no dirty working tree):
+bionic|f349a1090528c00597d04aba6883e398eacd818b|none|patches/commits/bionic.series.patch (1 commits)
+bootable/recovery|7b5db8375787937dcaa2328282fbcbc97a7399f2|none|patches/commits/bootable_recovery.series.patch (1 commits)
+build/blueprint|46778c40c80d3caca6e5c409d38867decbd378f2|none|patches/commits/build_blueprint.series.patch (1 commits)
+build/make|3befadbeb09b95b103eb08bae72a18a26735c496|none|patches/commits/build_make.series.patch (4 commits)
+build/soong|6f8c7e6de771e8b1bbca82da72103f0f2721d060|none|patches/commits/build_soong.series.patch (1 commits)
+device/qcom/sepolicy|987333c250b769033463c56dc40453d4d06ff201|none|patches/commits/device_qcom_sepolicy.series.patch (1 commits)
+device/qcom/sepolicy_vndr/legacy-um|cbef99b5adea714158c446b6406d833e1a099930|none|patches/commits/device_qcom_sepolicy_vndr_legacy-um.series.patch (1 commits)
+external/selinux|2bd3ef69ea7b8cb3dba2b13238145b4b10838ea0|none|patches/commits/external_selinux.series.patch (1 commits)
+frameworks/av|9b648b0a11806dc5133b4bf13c81aa3e6719b689|none|patches/commits/frameworks_av.series.patch (5 commits)
+frameworks/libs/systemui|d351ef5d424913e4edbda1bad016f446dd056f0f|none|patches/commits/frameworks_libs_systemui.series.patch (1 commits)
+frameworks/native|38f0b93a05e8e501c824f08179473d541468598e|none|patches/commits/frameworks_native.series.patch (4 commits)
+hardware/qcom-caf/wlan|e52b6b17b454aeb4324504d6d1dbaf1faff0badc|none|patches/commits/hardware_qcom-caf_wlan.series.patch (1 commits)
+lineage-sdk|343c57a79f4392618eaf736647b37467a8ee0f23|none|patches/commits/lineage-sdk.series.patch (1 commits)
+packages/apps/AviumSystemUIEX|ef4b2b0e95a1aa831c965f00321d05c7132bbd43|none|patches/commits/packages_apps_AviumSystemUIEX.series.patch (1 commits)
+packages/apps/ColumbusService|92c27b88701e05d5a3ace2a8933af4825216c2a8|none|patches/commits/packages_apps_ColumbusService.series.patch (1 commits)
+packages/apps/GameSpace|ddbcc8c13154857a1f7489ceb1ed223b694ec4e3|none|patches/commits/packages_apps_GameSpace.series.patch (1 commits)
+packages/apps/Settings|05a8f4b3c122625e0d1673a8296db1f48cf94d4c|none|patches/commits/packages_apps_Settings.series.patch (13 commits)
+packages/apps/SetupWizard|d0a8580b0bd32b158f7673383e6fea07d79e8d34|none|patches/commits/packages_apps_SetupWizard.series.patch (2 commits)
+packages/apps/Updater|e516ab3b1394198502279f15f70c7dc24cc585ed|none|patches/commits/packages_apps_Updater.series.patch (1 commits)
+packages/modules/Connectivity|4cdbca51ba81d01ad7e175b60da26a1cd88ee8b2|none|patches/commits/packages_modules_Connectivity.series.patch (1 commits)
+packages/modules/Telephony|f09a967a57dfde8216caa2b6a813c6d2966e1971|none|patches/commits/packages_modules_Telephony.series.patch (1 commits)
+packages/modules/Wifi|06b6dabd6df73d3191faddcb50344093fff1a1c4|none|patches/commits/packages_modules_Wifi.series.patch (1 commits)
+packages/providers/ContactsProvider|b3dcb2b785031e80be52c37fcb26dcc58d3f21d6|none|patches/commits/packages_providers_ContactsProvider.series.patch (1 commits)
+packages/services/Telecomm|d0d81231e49f4b9cde470848d5537fab14b0ab42|none|patches/commits/packages_services_Telecomm.series.patch (1 commits)
+prebuilts/abi-dumps/platform|05c8c405c2093625f086d905229d4c14e59abcfd|none|patches/commits/prebuilts_abi-dumps_platform.series.patch (1 commits)
+prebuilts/module_sdk/Profiling|88388923e4ffe570cb78c0f0e1e6fac5d4a0ba23|none|patches/commits/prebuilts_module_sdk_Profiling.series.patch (1 commits)
+prebuilts/module_sdk/Telephony|249be1ba50dc5f9f875b71c2650830c12a4cfac0|none|patches/commits/prebuilts_module_sdk_Telephony.series.patch (1 commits)
+prebuilts/module_sdk/UprobeStats|d8bff2f8462087b24d963ec2d7ade10b2444a42a|none|patches/commits/prebuilts_module_sdk_UprobeStats.series.patch (1 commits)
+prebuilts/module_sdk/WebApp|dce7f66b9e87cc07f01ac0d6519214892b74c2c3|none|patches/commits/prebuilts_module_sdk_WebApp.series.patch (1 commits)
+prebuilts/module_sdk/conscrypt|41b89de732060232a1dd863a501a49bcb05074c7|none|patches/commits/prebuilts_module_sdk_conscrypt.series.patch (1 commits)
+system/bpf|bca6a62dbf8565a3b41133e414480c08340da39b|none|patches/commits/system_bpf.series.patch (1 commits)
+system/ca-certificates|c5ecda4677b4df4801da1236abd334c124a15e46|none|patches/commits/system_ca-certificates.series.patch (1 commits)
+system/core|adc2fc7039b8160dffb288aa501ba75e400385ba|none|patches/commits/system_core.series.patch (3 commits)
+system/memory/libion|1d999d8dd93994735c4d0b831d7132a90e2e6161|none|patches/commits/system_memory_libion.series.patch (1 commits)
+system/memory/libmeminfo|a4af4435ceccce0876085c87670552c07b50bcf9|none|patches/commits/system_memory_libmeminfo.series.patch (1 commits)
+system/netd|093f20e32a2804478c87c7a33ce5ad4e8f65b182|none|patches/commits/system_netd.series.patch (1 commits)
+vendor/lineage|c125d708e80a809c4baa8646de342e5b2c5389e4|none|patches/commits/vendor_lineage.series.patch (4 commits)
+vendor/oppo/OP46B1|a09e56a5885b9f8a1d70dbd79088533cbb612f79|none|patches/commits/vendor_oppo_OP46B1.series.patch (1 commits)
+vendor/pixel/gms|afe730e9d8cdf54d2d60992e4f43806874d57a4b|none|patches/commits/vendor_pixel_gms.series.patch (1 commits, binary files only - see patches/commits/SERIES_BINARIES.txt)
+#
+# Repositories where 'git rev-list HEAD --not --remotes' only reports the shallow-clone
+# boundary commit (upstream, no local parent) -> no AviumUI modification, no patch shipped:
+# hardware/lineage/compat (hardware/lineage/compat head f94b92825fe40b51ad03cc000abea3405ed148f4)
+# hardware/lineage/interfaces (hardware/lineage/interfaces head 4f6225db0d3c8cda1f59641fe0d7e53bd5e6449a)
+# packages/modules/Nfc (packages/modules/Nfc head 51754af96e392ad895e4a37762c1e55ba209787e)
+# prebuilts/misc (prebuilts/misc head 7525986a01d1abc12860331dee912d3999bac02d)
+# vendor/qcom/opensource/commonsys/wfd (vendor/qcom/opensource/commonsys/wfd head b54a2fce355046c790949e9ec3445a7065dc5665)

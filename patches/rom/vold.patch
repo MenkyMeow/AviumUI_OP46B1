@@ -1,0 +1,68 @@
+# AviumUI patch for system/vold
+# base commit: 4495338511cbcd875a0302c4bf988cd3cc7fbffa
+# subject: vold: create the fscrypt v1 session keyring explicitly (request_key cannot instantiate a keyring)
+# files: KeyUtil.cpp 
+#
+diff --git a/KeyUtil.cpp b/KeyUtil.cpp
+index 781a203..90c01f3 100644
+--- a/KeyUtil.cpp
++++ b/KeyUtil.cpp
+@@ -102,20 +102,37 @@ static long fs_add_key(const char* type, const char* description, const void* pa
+     return syscall(__NR_add_key, type, description, payload, plen, ring);
+ }
+ 
+-static long fs_request_key(const char* type, const char* description, const char* callout,
+-                           int32_t ring) {
+-    return syscall(__NR_request_key, type, description, callout, ring);
+-}
+-
+ static long fs_keyctl(int op, unsigned long a2, unsigned long a3, unsigned long a4,
+                       unsigned long a5) {
+     return syscall(__NR_keyctl, op, a2, a3, a4, a5);
+ }
+ 
+-// Return the serial of the "fscrypt" keyring in the session keyring, creating it if absent.
++// request_key() cannot instantiate a key of type "keyring" (that type has no ->request_key
++// upcall), so it only ever returns ENOKEY here.  Search the session keyring and create the
++// keyring on a miss, as the pre-Android-17 install_keyring() did.
+ static int32_t get_fscrypt_keyring() {
+-    return static_cast<int32_t>(
+-            fs_request_key("keyring", "fscrypt", nullptr, KEY_SPEC_SESSION_KEYRING));
++    long session = fs_keyctl(KEYCTL_GET_KEYRING_ID, KEY_SPEC_SESSION_KEYRING, 1, 0, 0);
++    if (session == -1) {
++        PLOG(ERROR) << "Could not create the session keyring";
++        return -1;
++    }
++
++    long keyring = fs_keyctl(KEYCTL_SEARCH, static_cast<unsigned long>(session),
++                             reinterpret_cast<unsigned long>("keyring"),
++                             reinterpret_cast<unsigned long>("fscrypt"), 0);
++    if (keyring == -1 && errno != ENOKEY) {
++        PLOG(ERROR) << "Could not search the fscrypt keyring";
++        return -1;
++    }
++    if (keyring == -1) {
++        keyring = fs_add_key("keyring", "fscrypt", nullptr, 0, static_cast<int32_t>(session));
++        if (keyring == -1) {
++            PLOG(ERROR) << "Could not create the fscrypt keyring";
++            return -1;
++        }
++        LOG(INFO) << "Created fscrypt keyring with id " << keyring;
++    }
++    return static_cast<int32_t>(keyring);
+ }
+ 
+ static bool installKeyLegacy(const std::string& key_ref_hex, const KeyBuffer& key) {
+@@ -151,9 +168,9 @@ static bool evictKeyLegacy(const std::string& key_ref_hex) {
+         return true;
+     }
+     std::string description = std::string("fscrypt:") + key_ref_hex;
+-    long id = fs_keyctl(KEYCTL_SEARCH, reinterpret_cast<unsigned long>("logon"),
+-                        reinterpret_cast<unsigned long>(description.c_str()),
+-                        static_cast<unsigned long>(keyring), 0);
++    long id = fs_keyctl(KEYCTL_SEARCH, static_cast<unsigned long>(keyring),
++                        reinterpret_cast<unsigned long>("logon"),
++                        reinterpret_cast<unsigned long>(description.c_str()), 0);
+     if (id == -1) {
+         if (errno == ENOKEY) {
+             LOG(DEBUG) << "Legacy fscrypt key " << description << " already evicted";

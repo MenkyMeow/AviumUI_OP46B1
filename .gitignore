@@ -1,0 +1,17 @@
+# Release artifacts — never commit build outputs
+*.zip
+*.img
+*.tar.gz
+*.tgz
+
+# Build noise
+*.log
+*.tmp
+*.bak
+*.orig
+*.rej
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*~

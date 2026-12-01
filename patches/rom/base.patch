@@ -1,0 +1,195 @@
+# AviumUI patch for frameworks/base
+# base commit: eb38716edc6a7927e6aba5f5b488bb20c0b3b20d
+# subject: base: pass in-system factory reset to OrangeFox as an OpenRecovery script, Avium boot logo, carrier text + mistouch fixes
+# files: core/java/android/os/RecoverySystem.java packages/SystemUI/src/com/android/keyguard/CarrierTextManager.java packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/ui/viewmodel/MobileIconsViewModel.kt packages/SystemUI/src/org/avium/systemui/mistouch/MistouchPreventionWindowController.kt 
+#
+diff --git a/core/java/android/os/RecoverySystem.java b/core/java/android/os/RecoverySystem.java
+index de995527eea8..036e8d25a396 100644
+--- a/core/java/android/os/RecoverySystem.java
++++ b/core/java/android/os/RecoverySystem.java
+@@ -38,6 +38,7 @@ import android.content.IntentSender;
+ import android.content.pm.PackageManager;
+ import android.hardware.display.DisplayManager;
+ import android.os.image.DynamicSystemManager;
++import android.os.SystemProperties;
+ import android.provider.Settings;
+ import android.telephony.SubscriptionInfo;
+ import android.telephony.SubscriptionManager;
+@@ -984,10 +985,32 @@ public class RecoverySystem {
+             memtagArg = "--keep_memtag_mode";
+         }
+ 
++        writeRecoveryWipeScript();
++
+         final String localeArg = "--locale=" + Locale.getDefault().toLanguageTag() ;
+         bootCommand(context, shutdownArg, "--wipe_data", reasonArg, localeArg, memtagArg);
+     }
+ 
++    // OrangeFox does not parse --wipe_data, so the same request is passed to it as an
++    // OpenRecovery script that it runs on boot into recovery.
++    private static void writeRecoveryWipeScript() {
++        if (!SystemProperties.getBoolean("ro.avium.recovery.openrecoveryscript", false)) {
++            return;
++        }
++        File dir = new File("/cache/recovery");
++        try {
++            if (!dir.isDirectory() && !dir.mkdirs()) {
++                Log.w(TAG, "Could not create /cache/recovery");
++                return;
++            }
++            try (FileWriter writer = new FileWriter(new File(dir, "openrecoveryscript"))) {
++                writer.write("wipe data\n");
++            }
++        } catch (IOException e) {
++            Log.w(TAG, "Could not write recovery wipe script", e);
++        }
++    }
++
+     /**
+      * Returns whether wipe Euicc data successfully or not.
+      *
+diff --git a/packages/SystemUI/src/com/android/keyguard/CarrierTextManager.java b/packages/SystemUI/src/com/android/keyguard/CarrierTextManager.java
+index 17fc8736f2c6..b9791a343c1a 100644
+--- a/packages/SystemUI/src/com/android/keyguard/CarrierTextManager.java
++++ b/packages/SystemUI/src/com/android/keyguard/CarrierTextManager.java
+@@ -475,7 +475,7 @@ public class CarrierTextManager {
+         }
+ 
+         if (allSimsMissing && Settings.System.getIntForUser(mContext.getContentResolver(),
+-                "avium_virtual_sim_signal", 1, UserHandle.USER_CURRENT) == 1) {
++                "avium_virtual_sim_signal", 0, UserHandle.USER_CURRENT) == 1) {
+             String virtualCarrier = Settings.System.getStringForUser(
+                     mContext.getContentResolver(), "avium_virtual_sim_carrier",
+                     UserHandle.USER_CURRENT);
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/ui/viewmodel/MobileIconsViewModel.kt b/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/ui/viewmodel/MobileIconsViewModel.kt
+index e68efd6666d7..565a9ab9fc60 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/ui/viewmodel/MobileIconsViewModel.kt
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/ui/viewmodel/MobileIconsViewModel.kt
+@@ -88,11 +88,11 @@ constructor(
+         systemSettings
+             .observerFlow("avium_virtual_sim_signal")
+             .onStart { emit(Unit) }
+-            .map { systemSettings.getInt("avium_virtual_sim_signal", 1) == 1 }
++            .map { systemSettings.getInt("avium_virtual_sim_signal", 0) == 1 }
+             .stateIn(
+                 scope,
+                 SharingStarted.WhileSubscribed(),
+-                systemSettings.getInt("avium_virtual_sim_signal", 1) == 1,
++                systemSettings.getInt("avium_virtual_sim_signal", 0) == 1,
+             )
+ 
+     private val virtualCarrierName: StateFlow<String> =
+diff --git a/packages/SystemUI/src/org/avium/systemui/mistouch/MistouchPreventionWindowController.kt b/packages/SystemUI/src/org/avium/systemui/mistouch/MistouchPreventionWindowController.kt
+index 3c7adf8afaeb..440bc8272bcb 100644
+--- a/packages/SystemUI/src/org/avium/systemui/mistouch/MistouchPreventionWindowController.kt
++++ b/packages/SystemUI/src/org/avium/systemui/mistouch/MistouchPreventionWindowController.kt
+@@ -21,6 +21,8 @@ import android.hardware.Sensor
+ import android.hardware.SensorEvent
+ import android.hardware.SensorEventListener
+ import android.hardware.SensorManager
++import android.os.Handler
++import android.os.Looper
+ import android.os.UserHandle
+ import android.provider.Settings
+ import android.view.View
+@@ -53,6 +55,7 @@ class MistouchPreventionWindowController @Inject constructor(
+         private const val MIN_INCLINATION = 75
+         private const val MAX_INCLINATION = 100
+         private const val DISABLE_DURATION = 5000L
++        private const val SHOW_DEBOUNCE_MS = 800L
+         private const val KEY_MISTOUCH_PREVENTION = "nt_mistouch_prevention_enable"
+     }
+ 
+@@ -62,6 +65,8 @@ class MistouchPreventionWindowController @Inject constructor(
+     private val windowManager = context.getSystemService(WindowManager::class.java)
+ 
+     private val preventionView = MistouchPreventionView(context)
++    private val mainHandler = Handler(Looper.getMainLooper())
++    private var pendingShow: Runnable? = null
+ 
+     private var registered = false
+     private var windowAdded = false
+@@ -74,7 +79,7 @@ class MistouchPreventionWindowController @Inject constructor(
+     private val mistouchPreventionEnabled: Boolean
+         get() = Settings.Secure.getIntForUser(
+             context.contentResolver,
+-            KEY_MISTOUCH_PREVENTION, 1, UserHandle.USER_CURRENT
++            KEY_MISTOUCH_PREVENTION, 0, UserHandle.USER_CURRENT
+         ) == 1
+ 
+     private val keyguardShowing: Boolean
+@@ -120,7 +125,28 @@ class MistouchPreventionWindowController @Inject constructor(
+     }
+ 
+     private fun updateState() {
+-        if (isProxNear || isAccelInPocket) showWindow() else hideWindow()
++        if (isProxNear || isAccelInPocket) {
++            scheduleWindow()
++        } else {
++            cancelPendingShow()
++            hideWindow()
++        }
++    }
++
++    // One sample flips whenever the phone is lifted, so the pocket state must hold before covering the screen.
++    private fun scheduleWindow() {
++        if (preventionView.visibility == View.VISIBLE || pendingShow != null) return
++        val runnable = Runnable {
++            pendingShow = null
++            if (isProxNear || isAccelInPocket) showWindow()
++        }
++        pendingShow = runnable
++        mainHandler.postDelayed(runnable, SHOW_DEBOUNCE_MS)
++    }
++
++    private fun cancelPendingShow() {
++        pendingShow?.let { mainHandler.removeCallbacks(it) }
++        pendingShow = null
+     }
+ 
+     private val keyguardCallback = object : KeyguardUpdateMonitorCallback() {
+@@ -195,6 +221,7 @@ class MistouchPreventionWindowController @Inject constructor(
+     private fun disable() {
+         if (proximitySensor == null && accelerometerSensor == null) return
+ 
++        cancelPendingShow()
+         removeViewFromWindow()
+ 
+         if (registered) {
+@@ -214,7 +241,7 @@ class MistouchPreventionWindowController @Inject constructor(
+             WindowManager.LayoutParams.MATCH_PARENT,
+             WindowManager.LayoutParams.MATCH_PARENT,
+             2026,
+-            524544,
++            524544 or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+             -2
+         ).apply {
+             privateFlags = privateFlags or 80
+@@ -236,7 +263,18 @@ class MistouchPreventionWindowController @Inject constructor(
+         }
+     }
+ 
++    private fun setFocusable(focusable: Boolean) {
++        if (!windowAdded) return
++        val layoutParams = preventionView.layoutParams as? WindowManager.LayoutParams ?: return
++        val wantFlag = if (focusable) 0 else WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
++        if ((layoutParams.flags and WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE) == wantFlag) return
++        layoutParams.flags = (layoutParams.flags and
++            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE.inv()) or wantFlag
++        windowManager?.updateViewLayout(preventionView, layoutParams)
++    }
++
+     private fun showWindow() {
++        setFocusable(true)
+         preventionView.addCallback(volumeKeyCallback)
+         preventionView.visibility = View.VISIBLE
+         preventionView.requestFocus()
+@@ -245,6 +283,8 @@ class MistouchPreventionWindowController @Inject constructor(
+ 
+     private fun hideWindow() {
+         preventionView.visibility = View.INVISIBLE
++        setFocusable(false)
++        preventionView.clearFocus()
+         preventionView.removeCallback(volumeKeyCallback)
+         notifyMistouchVisibilityChanged(false)
+     }

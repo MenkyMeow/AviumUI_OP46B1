@@ -1,0 +1,5 @@
+# Binary prebuilts changed by these patches (documented by SHA256, not embedded)
+# repo|path (relative to the ROM tree)|sha256|size
+device/oppo/OP46B1|prebuilts/Image.gz|d5688a890050992e46dc3aeaeb6c299e4b77687f9a045918a0255dbd20eb05dd|15148369
+device/oppo/OP46B1|prebuilts/Image|0db920e124d5d043556c3b244c079f2b96470a56bdcb23d2d2ddd4dc922cef43|42782752
+device/oppo/OP46B1|prebuilts/orangefox_OP46B1.img|985eb5d938300a125108015718a015b7a64fcd7fcd0f6453be35c8d183143cf3|67108864

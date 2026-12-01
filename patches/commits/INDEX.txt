@@ -1,0 +1,64 @@
+# Port commit series (one .series.patch per repo)
+# Each file is 'git format-patch --stdout <oldest-port-commit>^..HEAD' for that repo.
+# Boundary = commits ahead of the manifest-pinned revision, so inherited AviumUI feature
+#   commits are included together with the OP46B1 port commits. Shallow-clone boundary
+#   commits (upstream, no local parent) are excluded and only counted in the graft column.
+# Text only: binary files (prebuilt images, proprietary APKs, fonts) are EXCLUDED from the
+#   patches via :(exclude) pathspecs and are listed in SERIES_BINARIES.txt; the working-tree
+#   binaries are in ../rom/BINARY_PREBUILTS.txt. Those binaries must be fetched separately.
+# De-sensitized: the build-user home path and the test-device serial are replaced by
+#   <build-home> / <redacted-serial> placeholders (line counts untouched, so the patches
+#   still apply; only a metalava api-lint baseline and commit-message footers are affected).
+# Apply with: git am < <repo>.series.patch
+#
+# repo|commits_ahead_of_remotes|shallow_graft_commits|exported_commits|status|head_commit
+bionic|1|0|1|exported|f349a1090528c00597d04aba6883e398eacd818b
+bootable/recovery|1|0|1|exported|7b5db8375787937dcaa2328282fbcbc97a7399f2
+build/blueprint|1|0|1|exported|46778c40c80d3caca6e5c409d38867decbd378f2
+build/make|4|0|4|exported|3befadbeb09b95b103eb08bae72a18a26735c496
+build/soong|2|1|1|exported|6f8c7e6de771e8b1bbca82da72103f0f2721d060
+device/oppo/OP46B1|5|0|5|exported|e76661ae3478801982603530eee834d2070a5583
+device/qcom/sepolicy_vndr/legacy-um|1|0|1|exported|cbef99b5adea714158c446b6406d833e1a099930
+device/qcom/sepolicy|1|0|1|exported|987333c250b769033463c56dc40453d4d06ff201
+external/selinux|1|0|1|exported|2bd3ef69ea7b8cb3dba2b13238145b4b10838ea0
+frameworks/av|5|0|5|exported|9b648b0a11806dc5133b4bf13c81aa3e6719b689
+frameworks/base|46|0|46|exported|eb38716edc6a7927e6aba5f5b488bb20c0b3b20d
+frameworks/libs/systemui|1|0|1|exported|d351ef5d424913e4edbda1bad016f446dd056f0f
+frameworks/native|4|0|4|exported|38f0b93a05e8e501c824f08179473d541468598e
+hardware/lineage/compat|1|1|0|shallow-boundary-only|f94b92825fe40b51ad03cc000abea3405ed148f4
+hardware/lineage/interfaces|1|1|0|shallow-boundary-only|4f6225db0d3c8cda1f59641fe0d7e53bd5e6449a
+hardware/qcom-caf/wlan|1|0|1|exported|e52b6b17b454aeb4324504d6d1dbaf1faff0badc
+lineage-sdk|2|1|1|exported|343c57a79f4392618eaf736647b37467a8ee0f23
+packages/apps/AviumSystemUIEX|1|0|1|exported|ef4b2b0e95a1aa831c965f00321d05c7132bbd43
+packages/apps/ColumbusService|1|0|1|exported|92c27b88701e05d5a3ace2a8933af4825216c2a8
+packages/apps/FeatureSettings|1|0|1|exported|6012b732d94ebca4c9858825112ac09293429792
+packages/apps/GameSpace|1|0|1|exported|ddbcc8c13154857a1f7489ceb1ed223b694ec4e3
+packages/apps/Launcher3|23|0|23|exported|7a34fe59159718ee6822cc69dbc366181f9c1d8a
+packages/apps/Settings|13|0|13|exported|05a8f4b3c122625e0d1673a8296db1f48cf94d4c
+packages/apps/SetupWizard|2|0|2|exported|d0a8580b0bd32b158f7673383e6fea07d79e8d34
+packages/apps/Updater|1|0|1|exported|e516ab3b1394198502279f15f70c7dc24cc585ed
+packages/modules/Connectivity|1|0|1|exported|4cdbca51ba81d01ad7e175b60da26a1cd88ee8b2
+packages/modules/Nfc|1|1|0|shallow-boundary-only|51754af96e392ad895e4a37762c1e55ba209787e
+packages/modules/Telephony|1|0|1|exported|f09a967a57dfde8216caa2b6a813c6d2966e1971
+packages/modules/Wifi|1|0|1|exported|06b6dabd6df73d3191faddcb50344093fff1a1c4
+packages/providers/ContactsProvider|1|0|1|exported|b3dcb2b785031e80be52c37fcb26dcc58d3f21d6
+packages/services/Telecomm|1|0|1|exported|d0d81231e49f4b9cde470848d5537fab14b0ab42
+prebuilts/abi-dumps/platform|1|0|1|exported|05c8c405c2093625f086d905229d4c14e59abcfd
+prebuilts/misc|1|1|0|shallow-boundary-only|7525986a01d1abc12860331dee912d3999bac02d
+prebuilts/module_sdk/Profiling|1|0|1|exported|88388923e4ffe570cb78c0f0e1e6fac5d4a0ba23
+prebuilts/module_sdk/Telephony|1|0|1|exported|249be1ba50dc5f9f875b71c2650830c12a4cfac0
+prebuilts/module_sdk/UprobeStats|1|0|1|exported|d8bff2f8462087b24d963ec2d7ade10b2444a42a
+prebuilts/module_sdk/WebApp|1|0|1|exported|dce7f66b9e87cc07f01ac0d6519214892b74c2c3
+prebuilts/module_sdk/conscrypt|1|0|1|exported|41b89de732060232a1dd863a501a49bcb05074c7
+system/bpf|1|0|1|exported|bca6a62dbf8565a3b41133e414480c08340da39b
+system/ca-certificates|1|0|1|exported|c5ecda4677b4df4801da1236abd334c124a15e46
+system/core|3|0|3|exported|adc2fc7039b8160dffb288aa501ba75e400385ba
+system/memory/libion|1|0|1|exported|1d999d8dd93994735c4d0b831d7132a90e2e6161
+system/memory/libmeminfo|1|0|1|exported|a4af4435ceccce0876085c87670552c07b50bcf9
+system/netd|1|0|1|exported|093f20e32a2804478c87c7a33ce5ad4e8f65b182
+system/vold|3|0|3|exported|4495338511cbcd875a0302c4bf988cd3cc7fbffa
+vendor/avium|1|0|1|exported|f3753f4093e73cec9f7e9e48fe1d7b12e41e03c9
+vendor/lineage|4|0|4|exported|c125d708e80a809c4baa8646de342e5b2c5389e4
+vendor/oppo/OP46B1|1|0|1|exported|a09e56a5885b9f8a1d70dbd79088533cbb612f79
+vendor/pixel/gms|1|0|1|binary-only|afe730e9d8cdf54d2d60992e4f43806874d57a4b
+vendor/qcom/opensource/commonsys/wfd|1|1|0|shallow-boundary-only|b54a2fce355046c790949e9ec3445a7065dc5665
