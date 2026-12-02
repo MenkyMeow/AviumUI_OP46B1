@@ -6,7 +6,7 @@
 
 ## 主要改动
 
-- **内核（Linux 4.9.337）**：合入 EROFS（`/system` 改用 LZ4HC 压缩）、ReSukiSU v4.2.0、SUSFS v2.3.0、WireGuard、TCP BBR，补齐 `close_range()` / `F_SEAL_FUTURE_WRITE`，默认纯内存 50% `zstd` zRAM（无磁盘 swap）。
+- **内核（Linux 4.9.337）**：合入 EROFS（`/system` 改用 LZ4HC 压缩）、BakaSU v4.2.0、SUSFS v2.3.0、WireGuard、TCP BBR，补齐 `close_range()` / `F_SEAL_FUTURE_WRITE`，默认纯内存 50% `zstd` zRAM（无磁盘 swap）。
 - **加密与安全**：补回 `fscrypt v1` keyring 兼容，正常启用高通 `fileencryption=ice` 硬件加密；SELinux Enforcing，后摄、升降前摄、闪光灯、屏下指纹、Wi-Fi/蓝牙/NFC 均已实机测通。
 - **系统调整**：移植 AviumUI 16.2 特性（大文件夹、万象时钟、音乐锁屏、Avium 绝招等）；关闭实时高斯模糊改用纯透明背景以减少老机掉帧；默认关闭防误触；内置核心 GMS 动态开关（关闭时 Google WebView 仍保持可用）；默认国内网络连通性检测源；预装 Via、Feelime 拼音、InstallerX，保留原生电话/信息/联系人/日历/Aperture 相机；已移除 eMudhra 根证书。
 - **Recovery**：ROM 包内直接集成适配新内核的 OrangeFox R12.0（`fox_16.0`），刷包和 OTA 会自动同步。
